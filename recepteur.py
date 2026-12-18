@@ -2,6 +2,7 @@ import socket
 import cv2
 import numpy as np
 import struct
+import time
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
@@ -17,19 +18,30 @@ while True:
 
     paquet, address = sock.recvfrom(65535)
 
+    if len(paquet) < 8:
+        continue
+
+    print("Paquet reçu :", address, len(paquet))
+
     header = paquet[:8]
     chunk = paquet[8:]
 
     frame_id, index, total_chunks = struct.unpack("!IHH", header)
 
-    frame[frame_id][index] = chunk
+    if frame_id not in frame: 
+        frame[frame_id] = {
+            'chunks': {},
+            'created_at': time.time()
+        }
 
-    if frame_id not in frame: frame[frame_id] = {}
+    current_frame = frame[frame_id][index]
 
-    if len(frame[frame_id]) == total_chunks:
+    current_frame['chunks'][index] = chunk
+
+    if len(current_frame['chunks']) == total_chunks:
 
         data = b"".join(
-            frame[frame_id][i]
+            current_frame['chunks'][i]
             for i in range(total_chunks)
         )
 
@@ -37,7 +49,17 @@ while True:
 
         img = cv2.imdecode(encoded, cv2.IMREAD_COLOR)
 
-        if img is not None: cv2.imshow('diffusion du live', frame)
+        if img is not None: cv2.imshow('diffusion du live', img)
+        print(f"image {frame_id} reconstruite")
+
+        del frame[frame_id]
+
+    now = time.time()
+
+    for fid in frame:
+        if now - fid['created_at'] == 0.5:
+            print(f"Image {fid} abandonnée : fragments manquants")
+            del frame[fid]
 
 
 

@@ -4,7 +4,7 @@ import struct
 
 sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
 
-HOST = '192.18.1.6'
+HOST = '192.168.1.32'
 PORT = 9999
 DESTINATION = (HOST, PORT)
 CHUNK_SIZE = 1400
@@ -26,18 +26,19 @@ while True:
 
     chunks = [
         data[i:i + CHUNK_SIZE] 
-        for i in range(0, len(data, CHUNK_SIZE))
+        for i in range(0, len(data), CHUNK_SIZE)
     ]
 
     total_chunks = len(chunks)
 
     for index, chunk in enumerate(chunks):
-        header = struct.pack('!HII', frame_id, index, total_chunks)
+        header = struct.pack('!IHH', frame_id, index, total_chunks)
         paquet = header + chunk
 
         sock.sendto(paquet, DESTINATION)
 
     frame_id += 1
+
     cv2.imshow('live_streaming', frame)
 
     if cv2.waitKey(1) & 0xFF == ord('q'): break
