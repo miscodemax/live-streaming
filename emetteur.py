@@ -18,7 +18,13 @@ while True:
 
     if not ret: break
 
-    success, encoded = cv2.imencode('.jpg', frame)
+    frame = cv2.resize(frame, (640, 480))
+
+    success, encoded = cv2.imencode(
+    '.jpg',
+    frame,
+    [cv2.IMWRITE_JPEG_QUALITY, 60]
+    )
     
     if not success: continue
 
@@ -40,6 +46,7 @@ while True:
     frame_id += 1
 
     cv2.imshow('live_streaming', frame)
+    print(f'image {frame_id} envoyee avec success!')
 
     if cv2.waitKey(1) & 0xFF == ord('q'): break
 

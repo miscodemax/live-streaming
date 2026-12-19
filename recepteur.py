@@ -21,7 +21,7 @@ while True:
     if len(paquet) < 8:
         continue
 
-    print("Paquet reçu :", address, len(paquet))
+
 
     header = paquet[:8]
     chunk = paquet[8:]
@@ -34,7 +34,7 @@ while True:
             'created_at': time.time()
         }
 
-    current_frame = frame[frame_id][index]
+    current_frame = frame[frame_id]
 
     current_frame['chunks'][index] = chunk
 
@@ -56,8 +56,8 @@ while True:
 
     now = time.time()
 
-    for fid in frame:
-        if now - fid['created_at'] == 0.5:
+    for fid in list(frame.keys()):
+        if now - frame[fid]['created_at'] > 2:
             print(f"Image {fid} abandonnée : fragments manquants")
             del frame[fid]
 
